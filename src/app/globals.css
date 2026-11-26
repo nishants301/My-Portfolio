@@ -1,44 +1,42 @@
 @import "tailwindcss";
 
 /* ============================================================
-   DESIGN SYSTEM — "The Lab"
-   Near-black ground, warm white type, graphite surfaces,
-   one controlled electric-lime accent. Cinematic, not neon.
+   DESIGN SYSTEM — "Silver"
+   Black ground, paper white, a ladder of greys. No accent colour:
+   state is carried by fill, outline and dash, never by hue.
    ============================================================ */
 @theme {
-  /* --- Ground stack. Warm-neutral graphite, not blue-black. --- */
-  --color-ground: #0a0a09;
-  --color-surface: #121211;
-  --color-panel: #181816;
-  --color-raised: #20201d;
+  --color-ground: #050505;
+  --color-surface: #0a0a0a;
+  --color-panel: #101010;
+  --color-raised: #181818;
 
-  /* --- Hairlines --- */
-  --color-rule: rgba(240, 236, 226, 0.08);
-  --color-rule-strong: rgba(240, 236, 226, 0.16);
+  --color-rule: rgba(244, 243, 239, 0.1);
+  --color-rule-strong: rgba(244, 243, 239, 0.22);
 
-  /* --- Type. Warm white, so it reads as paper under light. --- */
-  --color-ink: #f2efe8;
-  --color-ink-dim: #a8a49a;
-  --color-ink-faint: #8d8a81;
+  --color-ink: #f4f3ef;
+  --color-ink-dim: #adaca7;
+  --color-ink-faint: #8b8a85;
 
-  /* --- The one accent. Electric lime, used only for state and signal. --- */
-  --color-signal: #c8f751;
-  --color-signal-dim: #6c8a22;
-  /* Pre-mixed washes so components never invent their own alpha. */
-  --color-signal-wash: rgba(200, 247, 81, 0.12);
+  /* "Signal" is simply the brightest white. It marks state, it is not a hue. */
+  --color-signal: #f4f3ef;
+  --color-signal-dim: #6f6e6a;
+  --color-signal-wash: rgba(244, 243, 239, 0.08);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono-jb), ui-monospace, "SF Mono", monospace;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), "Iowan Old Style", "Times New Roman", serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
 
-  --radius-pill: 99px;
-  --radius-card: 14px;
-  --radius-inner: 10px;
+  /* One motion vocabulary. Nothing overshoots: the subject is a sculpture. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 :root {
   color-scheme: dark;
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
-  --maxw: 88rem;
+  --maxw: 92rem;
 }
 
 * { border-color: var(--color-rule); }
@@ -47,90 +45,144 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
+  background: var(--color-ground);
 }
 
 body {
   background: var(--color-ground);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-::selection { background: var(--color-signal); color: #0a0a09; }
+::selection { background: var(--color-ink); color: var(--color-ground); }
 
-/* Focus: visible, consistent, never removed. */
 :focus-visible {
-  outline: 2px solid var(--color-signal);
-  outline-offset: 3px;
+  outline: 2px solid var(--color-ink);
+  outline-offset: 4px;
   border-radius: 2px;
 }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--color-ground); }
-::-webkit-scrollbar-thumb {
-  background: #2a2a26; border-radius: 99px; border: 3px solid var(--color-ground);
-}
-::-webkit-scrollbar-thumb:hover { background: #3a3a34; }
+::-webkit-scrollbar-thumb { background: #262626; border-radius: 99px; border: 3px solid var(--color-ground); }
+::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
 
-/* ---------- Primitives ---------- */
+/* ---------- Layout ---------- */
 .shell { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); }
 
+/* ---------- Type roles ---------- */
 .mono-label {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--color-ink-faint);
 }
-
+/* Editorial display: the serif carries every statement and headline. */
 .display {
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  line-height: 0.94;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.96;
   text-wrap: balance;
 }
+/* The name and the role lines: wide-set capitals. */
+.caps { text-transform: uppercase; letter-spacing: 0.28em; }
+.figure { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; line-height: 1; }
 
-/* Film grain. A single tiled SVG at very low opacity — this is what keeps
-   large flat areas from looking like dead digital black. */
+/* ---------- Controls ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem;
+  min-height: 2.875rem; padding: 0 1.5rem; border-radius: 99px;
+  font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.18em; text-transform: uppercase;
+  border: 1px solid transparent;
+  transition: background-color 0.32s var(--ease-soft), color 0.32s var(--ease-soft),
+    border-color 0.32s var(--ease-soft), transform 0.18s var(--ease-soft), opacity 0.32s var(--ease-soft);
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; transform: none; }
+.btn-solid { background: var(--color-ink); color: var(--color-ground); }
+.btn-solid:hover:not(:disabled) { background: transparent; color: var(--color-ink); border-color: var(--color-ink); }
+.btn-line { border-color: var(--color-rule-strong); color: var(--color-ink); }
+.btn-line:hover:not(:disabled) { border-color: var(--color-ink); background: var(--color-signal-wash); }
+
+/* Underline that draws in from the left and leaves to the right. */
+.link-u {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat; background-size: 0% 1px; background-position: 0 100%;
+  transition: background-size 0.5s var(--ease-out), color 0.32s var(--ease-soft);
+  padding-bottom: 2px;
+}
+.link-u:hover, .link-u:focus-visible, .link-u[aria-current="true"] { background-size: 100% 1px; }
+
+/* ---------- Texture ---------- */
+/* Film grain over everything, including the WebGL stage, so black never reads as dead digital black. */
 .grain::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.22;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  content: ""; position: fixed; inset: 0; z-index: 80; pointer-events: none; opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
 }
-
-/* Engineering grid, faded at the edges so it never reads as wallpaper. */
-.grid-field {
+.hairline-grid {
   background-image:
-    linear-gradient(to right, rgba(240,236,226,0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(240,236,226,0.028) 1px, transparent 1px);
-  background-size: 72px 72px;
-}
-.mask-radial {
-  -webkit-mask-image: radial-gradient(ellipse 72% 60% at 50% 42%, #000 20%, transparent 100%);
-  mask-image: radial-gradient(ellipse 72% 60% at 50% 42%, #000 20%, transparent 100%);
+    linear-gradient(to right, rgba(244,243,239,0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244,243,239,0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
-/* Live status pip */
-@keyframes pulse-pip {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.3; transform: scale(0.8); }
-}
-.pip { animation: pulse-pip 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+/* ---------- Motion primitives ---------- */
+@keyframes pulse-pip { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.pip { animation: pulse-pip 2.6s var(--ease-in-out) infinite; }
 
-/* Signal travelling along a wire — used in the architecture lab. */
 @keyframes flow-dash { to { stroke-dashoffset: -24; } }
 .flowing { stroke-dasharray: 3 9; animation: flow-dash 0.9s linear infinite; }
 
+/* Line reveal: each line rises out of its own mask. Runs without JavaScript. */
+@keyframes line-up { from { transform: translate3d(0, 110%, 0); } to { transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.rise { display: block; overflow: clip; }
+.rise > span { display: block; animation: line-up 1.05s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 90ms + var(--d, 0ms)); }
+.fade { animation: fade-in 1.2s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 90ms + var(--d, 0ms)); }
+
+/* Scroll entrances (see Reveal.tsx). Hidden only while scripts run and motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="block"], [data-reveal="stagger"] > * {
+    transition: opacity 1.05s var(--ease-out), transform 1.05s var(--ease-out);
+    transition-delay: var(--reveal-delay, 0s);
+  }
+  html[data-js] [data-reveal="block"]:not([data-in]),
+  html[data-js] [data-reveal="stagger"]:not([data-in]) > * { opacity: 0; transform: translate3d(0, 18px, 0); }
+  [data-reveal="stagger"] > :nth-child(2) { transition-delay: 70ms; }
+  [data-reveal="stagger"] > :nth-child(3) { transition-delay: 140ms; }
+  [data-reveal="stagger"] > :nth-child(4) { transition-delay: 210ms; }
+  [data-reveal="stagger"] > :nth-child(5) { transition-delay: 280ms; }
+  [data-reveal="stagger"] > :nth-child(n + 6) { transition-delay: 350ms; }
+}
+
+/* ---------- Portrait stage ---------- */
+/* The still is the fallback. It stays dark while the live stage is expected, and is
+   only brought up when there will be no stage, or the stage is late. */
+.poster { opacity: 0; transition: opacity 1.4s var(--ease-out); }
+html[data-stage="static"] .poster, html[data-stage="late"] .poster { opacity: 1; }
+/* On a phone the still is the first paint: no waiting on a download to see a face. */
+@media (max-width: 899px) { .poster { opacity: 1; } }
+html[data-stage="live"] .poster { opacity: 0; transition-duration: 0.6s; }
+html[data-stage="live"] .stage-only, html[data-stage="live"] .stage-only-flex { visibility: visible; }
+.stage-only, .stage-only-flex { visibility: hidden; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .poster { opacity: 1 !important; transition: none; }
   .pip, .flowing { animation: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The canvas is as tall as the largest viewport, so a collapsing mobile URL bar never resizes it. */
+.stage-canvas { height: 100vh; height: 100lvh; }
+
+/* Stage labels follow the graph forming. With no live stage they are simply shown. */
+html:not([data-stage="live"]) [data-stage-graph] { --graph: 1; }

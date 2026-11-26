@@ -19,7 +19,7 @@ function Schematic({ slug }: { slug: string }) {
   const seed = [...slug].reduce((a, c) => a + c.charCodeAt(0), 0);
   const bars = Array.from({ length: 22 }, (_, i) => {
     const v = Math.abs(Math.sin(seed * 0.017 + i * 0.63));
-    return 16 + v * 74;
+    return Math.round(16 + v * 74);
   });
 
   return (
@@ -31,8 +31,8 @@ function Schematic({ slug }: { slug: string }) {
     >
       <defs>
         <linearGradient id={`g-${slug}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#4ade80" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#4ade80" stopOpacity="0.06" />
+          <stop offset="0%" stopColor="#f4f3ef" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#f4f3ef" stopOpacity="0.06" />
         </linearGradient>
       </defs>
 
@@ -58,7 +58,7 @@ function Schematic({ slug }: { slug: string }) {
       <polyline
         points={bars.map((h, i) => `${51 + i * 25.4},${300 - h * 2.4 - 10}`).join(" ")}
         fill="none"
-        stroke="#4ade80"
+        stroke="#f4f3ef"
         strokeWidth="1.5"
         strokeOpacity="0.8"
       />
@@ -95,7 +95,7 @@ export default function ShotFrame({ project }: { project: Project }) {
 
       {/* Viewport */}
       <div className="relative aspect-[16/10] bg-ground">
-        <div className="grid-field absolute inset-0 opacity-60" aria-hidden />
+        <div className="hairline-grid absolute inset-0 opacity-60" aria-hidden />
         {showImage ? (
           <Image
             src={project.shot!}

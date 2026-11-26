@@ -72,7 +72,7 @@ export default function Nav() {
     <header
       className={[
         "fixed inset-x-0 top-0 z-50 transition-colors duration-500",
-        lifted ? "border-b border-rule bg-ground/80 backdrop-blur-xl" : "border-b border-transparent",
+        lifted ? "border-b border-rule bg-ground/75 backdrop-blur-xl" : "border-b border-transparent",
       ].join(" ")}
     >
       <div
@@ -86,8 +86,8 @@ export default function Nav() {
             break Label in Name. The visible text is the accessible name. */}
         <Link href="#top" className="flex items-center gap-2.5">
           <span className="pip h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />
-          <span className="font-mono text-[0.8125rem] tracking-tight text-ink">NS</span>
-          <span className="hidden font-mono text-[0.8125rem] tracking-tight text-ink-faint sm:inline">
+          <span className="font-mono text-[0.75rem] tracking-[0.18em] text-ink">NS</span>
+          <span className="hidden font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-ink-faint sm:inline">
             / {site.name.split(" ")[1]}
           </span>
         </Link>
@@ -98,8 +98,8 @@ export default function Nav() {
               key={l.id}
               href={`#${l.id}`}
               aria-current={active === l.id ? "true" : undefined}
-              className={`text-[0.8125rem] transition-colors hover:text-ink ${
-                active === l.id ? "text-ink" : "text-ink-dim"
+              className={`link-u mono-label transition-colors hover:!text-ink ${
+                active === l.id ? "!text-ink" : "!text-ink-dim"
               }`}
             >
               {l.label}
@@ -109,7 +109,7 @@ export default function Nav() {
             href={site.resume}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full border border-rule-strong px-4 py-1.5 text-[0.8125rem] text-ink transition-colors hover:border-signal hover:text-signal"
+            className="btn btn-line !min-h-9 !px-4"
           >
             Résumé
           </a>
@@ -156,7 +156,7 @@ export default function Nav() {
                   key={l.id}
                   href={`#${l.id}`}
                   onClick={() => setOpen(false)}
-                  className="border-b border-rule py-5 text-[clamp(1.75rem,8vw,2.5rem)] tracking-[-0.03em] text-ink"
+                  className="display border-b border-rule py-5 text-[clamp(2.25rem,10vw,3.25rem)] text-ink"
                 >
                   <span className="mono-label mr-4">{String(i + 1).padStart(2, "0")}</span>
                   {l.label}
@@ -167,7 +167,7 @@ export default function Nav() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setOpen(false)}
-                className="mt-8 inline-flex w-fit items-center gap-2 rounded-full border border-rule-strong px-6 py-3 text-sm text-ink"
+                className="btn btn-line mt-8 w-fit"
               >
                 Résumé (PDF) ↗
               </a>

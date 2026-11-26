@@ -1,34 +1,33 @@
 "use client";
 
 import { useEffect, useRef, type ElementType, type ReactNode } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { DUR, EASE, SHIFT, STAGGER } from "@/lib/motion";
 
 /**
- * Scroll-entrance wrapper. Animates opacity and transform only — never a
- * layout property — so revealing a section cannot contribute to CLS.
+ * Scroll-entrance wrapper.
  *
- * `gsap.matchMedia` is doing the accessibility work: under reduced motion the
- * branch simply never runs, and because the element's resting state is its
- * final state, the content is already correct on screen. There is no
- * "animate to visible" that could strand content at opacity 0.
+ * One IntersectionObserver per element, disconnected the moment it fires, and
+ * the motion itself is a CSS transition on opacity and transform — so a reveal
+ * never measures layout, never causes a shift, and costs nothing afterwards.
+ * (This used to be GSAP ScrollTrigger; measuring showed its start-up refresh
+ * was the largest single block of main-thread work on a phone.)
+ *
+ * The hidden state only exists when scripts are running (`html[data-js]`) and
+ * the visitor has not asked for reduced motion — see globals.css. Otherwise
+ * the resting state is the visible state, and nothing can be stranded.
  */
 export default function Reveal({
   children,
   as: Tag = "div",
   className = "",
-  /** Stagger direct children instead of moving the container as one block. */
+  /** Bring the direct children in one after another instead of as one block. */
   stagger = false,
-  /** Entrance distance: a whole section travels further than an item. */
-  distance = SHIFT.item,
+  /** Seconds to wait once in view. */
   delay = 0,
 }: {
   children: ReactNode;
   as?: ElementType;
   className?: string;
   stagger?: boolean;
-  distance?: number;
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -36,40 +35,35 @@ export default function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-
-    gsap.registerPlugin(ScrollTrigger);
-
-    const mm = gsap.matchMedia();
-
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const targets = stagger ? Array.from(el.children) : el;
-
-      gsap.from(targets, {
-        opacity: 0,
-        y: distance,
-        duration: DUR.reveal,
-        delay,
-        ease: `cubic-bezier(${EASE.decelerate.join(",")})`,
-        stagger: stagger ? STAGGER.item : 0,
-        scrollTrigger: {
-          trigger: el,
-          start: "top 88%",
-          once: true,
-        },
-      });
-    });
-
-    return () => mm.revert();
-  }, [stagger, distance, delay]);
+    if (!("IntersectionObserver" in window)) {
+      el.dataset.in = "1";
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.dataset.in = "1";
+        io.disconnect();
+      },
+      { threshold: 0.05, rootMargin: "0px 0px -8% 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // TS cannot narrow a generic ElementType's props, so the tag is cast to a
   // plain HTML-attribute component here.
   const Component = Tag as React.ComponentType<
-    React.HTMLAttributes<HTMLElement> & { ref?: React.Ref<HTMLDivElement> }
+    React.HTMLAttributes<HTMLElement> & { ref?: React.Ref<HTMLDivElement>; "data-reveal"?: string }
   >;
 
   return (
-    <Component ref={ref} className={className}>
+    <Component
+      ref={ref}
+      data-reveal={stagger ? "stagger" : "block"}
+      className={className}
+      style={delay ? ({ "--reveal-delay": `${delay}s` } as React.CSSProperties) : undefined}
+    >
       {children}
     </Component>
   );

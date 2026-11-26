@@ -1,61 +1,46 @@
 /**
  * Renders the 1200x630 Open Graph card to public/og.png.
  *
- * Built from the site's own design tokens so a shared link looks like the page
- * it points at. Re-run after changing the headline or the stats.
+ * Built from the site's own tokens, fonts and the baked hero still, so a shared
+ * link looks like the page it points at. Re-run after changing the statement,
+ * or after re-baking the portrait:
  *
  *   node scripts/make-og.mjs
  */
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
-const STATS = [
-  ["70+", "Outlets live"],
-  ["4", "Production agents"],
-  ["~5 hrs", "Saved daily"],
-  ["150+", "Client consultancy"],
-];
+const still = readFileSync("public/portrait/poster-hero.webp").toString("base64");
 
 const html = `<!doctype html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  body{width:1200px;height:630px;background:#08090a;color:#ecedee;
-       font-family:Inter,sans-serif;position:relative;overflow:hidden}
-  .grid{position:absolute;inset:0;
-        background-image:linear-gradient(to right,rgba(255,255,255,.035) 1px,transparent 1px),
-                         linear-gradient(to bottom,rgba(255,255,255,.035) 1px,transparent 1px);
-        background-size:60px 60px;
-        -webkit-mask-image:radial-gradient(ellipse 80% 70% at 30% 40%,#000 20%,transparent 100%)}
-  .glow{position:absolute;right:-120px;top:-100px;width:700px;height:700px;border-radius:50%;
-        background:radial-gradient(circle,rgba(74,222,128,.17) 0%,rgba(74,222,128,.05) 35%,transparent 65%)}
-  .wrap{position:relative;padding:74px 80px;height:100%;display:flex;flex-direction:column}
-  .kicker{font-family:'JetBrains Mono',monospace;font-size:15px;letter-spacing:.16em;
-          text-transform:uppercase;color:#5f666c;display:flex;align-items:center;gap:12px}
-  .pip{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block}
-  h1{font-size:88px;font-weight:500;letter-spacing:-.035em;line-height:.98;margin-top:34px}
-  h1 span{color:#9ba1a6}
-  .role{font-size:23px;color:#9ba1a6;margin-top:26px;letter-spacing:-.01em}
-  .stats{margin-top:auto;display:flex;gap:64px;border-top:1px solid rgba(255,255,255,.09);padding-top:30px}
-  .v{font-family:'JetBrains Mono',monospace;font-size:31px;line-height:1}
-  .l{font-size:14px;color:#5f666c;margin-top:9px}
+  body{width:1200px;height:630px;background:#050505;color:#f4f3ef;font-family:Geist,sans-serif;position:relative;overflow:hidden}
+  img{position:absolute;right:-30px;top:-34px;height:820px;width:auto}
+  .shade{position:absolute;inset:0;background:linear-gradient(to right,#050505 0%,rgba(5,5,5,.86) 38%,rgba(5,5,5,0) 66%),linear-gradient(to top,#050505 0%,rgba(5,5,5,0) 30%)}
+  .wrap{position:relative;padding:68px 76px;height:100%;display:flex;flex-direction:column}
+  .name{font-size:23px;font-weight:500;letter-spacing:.3em;text-transform:uppercase}
+  .mono{font-family:'Geist Mono',monospace;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#8b8a85}
+  .lines{margin-top:14px;display:flex;gap:26px}
+  h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:98px;line-height:.95;letter-spacing:-.02em;margin-top:auto}
+  .foot{margin-top:38px;padding-top:22px;border-top:1px solid rgba(244,243,239,.16);display:flex;gap:30px;width:620px}
 </style></head><body>
-  <div class="grid"></div><div class="glow"></div>
+  <img src="data:image/webp;base64,${still}" alt="">
+  <div class="shade"></div>
   <div class="wrap">
-    <div class="kicker"><span class="pip"></span>Delhi, India · Available for work</div>
-    <h1>I ship production AI<br><span>end-to-end. Solo.</span></h1>
-    <div class="role">Nishant Shekhar — AI Systems Engineer · AI Agents · LLM Applications</div>
-    <div class="stats">
-      ${STATS.map(([v, l]) => `<div><div class="v">${v}</div><div class="l">${l}</div></div>`).join("")}
-    </div>
+    <div class="name">Nishant Shekhar</div>
+    <div class="lines"><span class="mono">AI Systems Engineer</span><span class="mono">Building intelligent systems</span></div>
+    <h1>I engineer<br>intelligence into<br>things that work.</h1>
+    <div class="foot"><span class="mono">Delhi, India</span><span class="mono">AI / Automation / Systems</span></div>
   </div>
 </body></html>`;
 
-const b = await chromium.launch({ channel: "msedge" });
-const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
-await p.setContent(html, { waitUntil: "networkidle" });
-// Let the webfonts paint before capturing, or the card renders in fallback type.
-await p.evaluate(() => document.fonts.ready);
-await p.waitForTimeout(1200);
-await p.screenshot({ path: "public/og.png" });
-console.log("wrote public/og.png (1200x630)");
-await b.close();
+// The bundled Chromium download is blocked on some machines; the installed Edge works everywhere on Windows.
+const browser = await chromium.launch({ channel: "msedge" }).catch(() => chromium.launch());
+const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+await page.setContent(html, { waitUntil: "networkidle" });
+await page.evaluate(() => document.fonts.ready);
+await page.screenshot({ path: "public/og.png" });
+await browser.close();
+console.log("wrote public/og.png");

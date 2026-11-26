@@ -15,3 +15,8 @@ Downloads/
 
 # Reference capture scratch (third-party template screenshots)
 refs/
+
+# Portrait bake: downloaded models and intermediates
+.cache/
+__pycache__/
+*.pyc

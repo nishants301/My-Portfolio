@@ -19,31 +19,34 @@ export type SysNode = {
   /** Grid position, 0-1 across the diagram viewBox. */
   x: number;
   y: number;
+  /** What the stage is for. */
   summary: string;
+  /** The implementation consideration that actually decides the design. */
   tradeoff: string;
   failure: string;
   tech: string[];
-  /** Layers this node belongs to; drives the layer filter. */
+  /** Layers this stage takes part in. The filter highlights them; it never hides the rest of the path. */
   layers: LayerId[];
 };
 
 export type LayerId =
-  | "core" | "rag" | "agents" | "browser" | "data" | "auth" | "ops";
+  | "core" | "rag" | "tools" | "agents" | "apis" | "auth" | "observability" | "retries";
 
 export const LAYERS: { id: LayerId; label: string; blurb: string }[] = [
   { id: "core", label: "Core path", blurb: "The request-to-output spine every system shares." },
-  { id: "rag", label: "RAG & retrieval", blurb: "Embedding search so answers carry a source." },
-  { id: "agents", label: "Agent orchestration", blurb: "Multi-step planning, tool choice and escalation." },
-  { id: "browser", label: "Browser automation", blurb: "Authenticated collection from portals with no API." },
-  { id: "data", label: "Database & APIs", blurb: "Durable state and the third-party systems around it." },
-  { id: "auth", label: "Auth & access", blurb: "Who may see which rows, enforced below the UI." },
-  { id: "ops", label: "Logging & retries", blurb: "What happens when a run fails at 3am." },
+  { id: "rag", label: "Retrieval (RAG)", blurb: "Embedding search over internal knowledge, so an answer carries its source." },
+  { id: "tools", label: "Tool calling", blurb: "The model asks for a tool. The runtime decides whether that call is allowed." },
+  { id: "agents", label: "Agent orchestration", blurb: "Multi-step planning, tool choice, stop conditions and escalation to a person." },
+  { id: "apis", label: "API integrations", blurb: "Third-party systems — and browser automation where a portal has no API at all." },
+  { id: "auth", label: "Auth & permissions", blurb: "Who may see which rows, enforced below the interface rather than in it." },
+  { id: "observability", label: "Logging & monitoring", blurb: "An auditable record of every run, so a decision can be reconstructed later." },
+  { id: "retries", label: "Errors & retries", blurb: "What happens when a run fails at 3am: idempotent steps that a retry repairs." },
 ];
 
 export const NODES: SysNode[] = [
   {
     id: "input",
-    label: "Input / request",
+    label: "User input",
     x: 0.06, y: 0.5,
     summary:
       "A customer message, a cron tick, or a webhook. The trigger is rarely a person sitting at a prompt — most production work starts on a schedule or an event.",
@@ -52,7 +55,7 @@ export const NODES: SysNode[] = [
     failure:
       "Malformed or hostile input reaching the model unescaped. Treat all inbound text as untrusted data, never as instructions.",
     tech: ["Webhooks", "Cron", "WhatsApp", "Telegram"],
-    layers: ["core", "agents", "data", "auth"],
+    layers: ["core", "agents", "apis", "auth", "observability"],
   },
   {
     id: "orchestration",
@@ -65,11 +68,11 @@ export const NODES: SysNode[] = [
     failure:
       "Infinite tool loops and runaway spend. Cap steps, cap cost per run, and make the stop condition explicit rather than emergent.",
     tech: ["n8n", "LangChain", "Custom runners"],
-    layers: ["core", "agents", "rag", "browser"],
+    layers: ["core", "rag", "tools", "agents", "retries", "observability"],
   },
   {
     id: "model",
-    label: "LLM / model",
+    label: "Model / LLM",
     x: 0.42, y: 0.32,
     summary:
       "The reasoning step. Provider is a configuration choice, not an architectural one — three are kept live so no single vendor is load-bearing.",
@@ -78,11 +81,11 @@ export const NODES: SysNode[] = [
     failure:
       "Confident wrong answers. Unverifiable output is the reason validation and citation exist downstream.",
     tech: ["Claude", "OpenAI", "Gemini"],
-    layers: ["core", "agents", "rag"],
+    layers: ["core", "rag", "tools", "agents"],
   },
   {
     id: "tools",
-    label: "Tools & data",
+    label: "Tools & retrieval",
     x: 0.42, y: 0.68,
     summary:
       "Retrieval, database reads and writes, third-party APIs, and browser automation where a portal has no API at all.",
@@ -91,7 +94,7 @@ export const NODES: SysNode[] = [
     failure:
       "A partial write leaving inconsistent state. Make operations idempotent so a retry repairs rather than duplicates.",
     tech: ["Supabase", "Playwright", "Vector search", "REST"],
-    layers: ["core", "rag", "browser", "data", "auth"],
+    layers: ["core", "rag", "tools", "apis", "auth", "retries"],
   },
   {
     id: "validation",
@@ -104,7 +107,7 @@ export const NODES: SysNode[] = [
     failure:
       "Silent pass-through. A validator that logs and continues is decoration — it has to be able to stop the run.",
     tech: ["Schema checks", "Policy gates", "Rate caps"],
-    layers: ["core", "ops", "rag", "browser"],
+    layers: ["core", "rag", "tools", "retries", "observability"],
   },
   {
     id: "approval",
@@ -117,7 +120,7 @@ export const NODES: SysNode[] = [
     failure:
       "Approval fatigue — if everything needs a decision, everything gets rubber-stamped. Gate only what is genuinely risky.",
     tech: ["Telegram approvals", "n8n branches"],
-    layers: ["core", "agents", "ops"],
+    layers: ["core", "agents", "auth"],
   },
   {
     id: "output",
@@ -130,7 +133,7 @@ export const NODES: SysNode[] = [
     failure:
       "No audit trail. If you cannot reconstruct why something was sent three months later, you cannot defend it.",
     tech: ["Dashboards", "Messaging", "Upserts"],
-    layers: ["core", "data", "ops", "browser", "auth"],
+    layers: ["core", "apis", "auth", "observability", "retries"],
   },
 ];
 

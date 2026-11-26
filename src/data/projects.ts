@@ -22,6 +22,8 @@ export type Project = {
   /** Production judgment calls. This section is the differentiator. */
   judgment?: string[];
   shot?: string;
+  /** A dated caveat shown beside the link, where what is live no longer matches what was built. */
+  note?: string;
   featured: boolean;
 };
 
@@ -245,6 +247,8 @@ export const projects: Project[] = [
       { value: "3D", label: "Hand-built, not templated" },
     ],
     shot: "/shots/plateful-technologies.png",
+    note:
+      "The live site has since been repositioned around performance marketing. This case study, and the screenshot, describe the 3D build as it was shipped.",
     featured: true,
   },
   {

@@ -1,131 +1,88 @@
-import { site, experience, education, milestones } from "@/data/site";
+import { education, experience, milestones } from "@/data/site";
+import Anchor from "@/components/portrait/Anchor";
 import Reveal from "@/components/motion/Reveal";
-import Portrait from "@/components/ui/Portrait";
 
 /**
- * Section C — About.
+ * Scene 06 — The engineer.
  *
- * The argument is range across one pipeline, not seniority. The milestone rail
- * runs from the robotics background through to agents in production, because
- * that sequence is the actual claim: problem → system → deployed → handed over.
+ * The portrait comes back cropped tight and lit from behind, with the rim
+ * light wandering slowly. Beside it, the background as a timeline: everything
+ * here is from the résumé, in the order it happened.
  */
 export default function About() {
   return (
-    <section id="about" className="relative scroll-mt-24 border-t border-rule py-28 sm:py-36">
-      <div className="shell">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5">
-            <Reveal>
-              <p className="mono-label">03 / About</p>
-              <h2 className="display mt-5 max-w-[12ch] text-[clamp(2.25rem,6vw,4.5rem)]">
-                One engineer.{" "}
-                <span className="text-ink-dim">The whole pipeline.</span>
-              </h2>
-            </Reveal>
+    <section id="about" data-scene="engineer" className="relative scroll-mt-20 overflow-clip">
+      <div className="shell grid gap-12 py-24 lg:grid-cols-12 lg:gap-12 lg:py-[18svh]">
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-[9svh]">
+            <Anchor scene="engineer" className="mx-auto w-full max-w-[44svh] lg:mx-0 lg:h-[74svh] lg:w-auto lg:max-w-none" sizes="(min-width: 1024px) 70vw, 130vw" />
+          </div>
+        </div>
 
-            <Reveal className="mt-10 max-w-[24rem]">
-              <div className="overflow-hidden rounded-[14px] border border-rule bg-panel">
-                <div className="relative aspect-[4/5]">
-                  <Portrait alt={site.name} />
-                </div>
-                <dl className="divide-y divide-rule border-t border-rule">
-                  {[
-                    { k: "Based", v: site.location },
-                    { k: "Role", v: "AI Systems Engineer" },
-                    { k: "Scope", v: "Discovery → handover" },
-                  ].map((r) => (
-                    <div key={r.k} className="flex items-center justify-between gap-4 px-4 py-2.5">
-                      <dt className="mono-label">{r.k}</dt>
-                      <dd className="text-[0.8125rem] text-ink-dim">{r.v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </Reveal>
+        <div className="lg:col-span-6 lg:col-start-7 lg:pt-[6svh]">
+          <Reveal>
+            <p className="mono-label">06 / The engineer</p>
+            <h2 className="display mt-6 text-[clamp(2.5rem,6vw,5.25rem)]">Behind the systems.</h2>
+          </Reveal>
+
+          <Reveal className="mt-10 max-w-[56ch] space-y-5 text-[0.9375rem] leading-relaxed text-ink-dim">
+            <p>
+              My background is automation and robotics, and that is where the working method comes
+              from: treat an AI agent like any other machine on a line. Give it limits, instrument
+              it, and put a person at the point where a mistake becomes expensive.
+            </p>
+            <p>
+              The systems on this page were built that way — scoped from a conversation about what
+              was slow, shipped into daily use, and handed over to the people who run them.
+            </p>
+          </Reveal>
+
+          <div className="mt-16">
+            <p className="mono-label">Timeline</p>
+            <ol className="mt-7">
+              {milestones.map((m, i) => (
+                <Reveal as="li" key={m.t} delay={i * 0.04} className="grid grid-cols-[2.25rem_1fr] gap-x-5 border-t border-rule py-6 sm:grid-cols-[2.25rem_9rem_1fr]">
+                  <span className="mono-label pt-1.5">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="mono-label hidden pt-1.5 sm:block">{m.k}</span>
+                  <span>
+                    <span className="mono-label mb-2 block sm:hidden">{m.k}</span>
+                    <h3 className="display text-[clamp(1.375rem,2.2vw,1.75rem)] leading-[1.05]">{m.t}</h3>
+                    <p className="mt-2.5 max-w-[52ch] text-[0.875rem] leading-relaxed text-ink-dim">{m.d}</p>
+                  </span>
+                </Reveal>
+              ))}
+            </ol>
           </div>
 
-          <div className="lg:col-span-7">
-            <Reveal>
-              <div className="max-w-[62ch] space-y-5 text-[0.9375rem] leading-relaxed text-ink-dim">
-                <p>
-                  I am the entire engineering function at Plateful Consulting, a
-                  restaurant-growth consultancy serving 150+ clients across
-                  India. There is no product manager and no spec — the work
-                  starts with a conversation about what is slow, and ends with a
-                  system in production that somebody who is not an engineer can
-                  run.
-                </p>
-                <p>
-                  That constraint shapes everything I build. Systems have to
-                  fail safely, hand over cleanly, and keep working while I am
-                  busy with the next one. It is why I care more about whether a
-                  tool is still open six weeks after launch than about how it
-                  looked on the day it shipped.
-                </p>
-                <p>
-                  My background is automation and robotics, which is where the
-                  instinct comes from: treat an AI agent like any other machine
-                  on a line — give it limits, instrument it, and put a human at
-                  the point where a mistake becomes expensive.
-                </p>
-              </div>
-            </Reveal>
-
-            {/* ---------- Milestone rail ---------- */}
-            <div className="mt-14">
-              <p className="mono-label">Milestones</p>
-              <ol className="mt-6 border-l border-rule">
-                {milestones.map((m, i) => (
-                  <Reveal as="li" key={m.t} delay={i * 0.05} className="relative pb-8 pl-7 last:pb-0">
-                    <span
-                      aria-hidden
-                      className="absolute left-0 top-1.5 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-signal"
-                    />
-                    <span className="mono-label">{m.k}</span>
-                    <h3 className="mt-1.5 text-[1.0625rem] tracking-tight text-ink">{m.t}</h3>
-                    <p className="mt-1.5 max-w-[58ch] text-[0.875rem] leading-relaxed text-ink-dim">
-                      {m.d}
-                    </p>
-                  </Reveal>
-                ))}
-              </ol>
-            </div>
-
-            {/* ---------- Current role ---------- */}
-            {experience.map((e) => (
-              <Reveal key={e.org} className="mt-14 border-t border-rule pt-7">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                  <h3 className="text-base tracking-tight text-ink">
-                    {e.role} · {e.org}
-                  </h3>
-                  <span className="mono-label">{e.period}</span>
-                </div>
-                <p className="mt-2 text-[0.8125rem] text-ink-faint">{e.context}</p>
-                <ul className="mt-6 space-y-4">
-                  {e.points.map((pt) => (
-                    <li key={pt} className="flex gap-4">
-                      <span aria-hidden className="mt-2.5 h-px w-4 shrink-0 bg-signal/50" />
-                      <span className="max-w-[66ch] text-[0.875rem] leading-relaxed text-ink-dim">
-                        {pt}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-            ))}
-
-            <Reveal className="mt-12 border-t border-rule pt-7">
-              <p className="mono-label">Education &amp; certification</p>
-              <ul className="mt-5 space-y-4">
-                {education.map((ed) => (
-                  <li key={ed.title}>
-                    <p className="text-[0.9375rem] text-ink">{ed.title}</p>
-                    <p className="mt-0.5 text-[0.8125rem] text-ink-faint">{ed.detail}</p>
+          {experience.map((e) => (
+            <Reveal key={e.org} className="mt-14 border-t border-rule-strong pt-8">
+              <p className="mono-label">Current role · {e.period}</p>
+              <h3 className="display mt-4 text-[clamp(1.5rem,2.6vw,2.125rem)] leading-[1.05]">
+                {e.role} <span className="text-ink-dim">· {e.org}</span>
+              </h3>
+              <p className="mt-3 max-w-[58ch] text-[0.8125rem] leading-relaxed text-ink-faint">{e.context}</p>
+              <ul className="mt-7 space-y-4">
+                {e.points.map((pt) => (
+                  <li key={pt} className="flex gap-4">
+                    <span aria-hidden className="mt-[0.7rem] h-px w-4 shrink-0 bg-ink-faint" />
+                    <span className="max-w-[62ch] text-[0.875rem] leading-relaxed text-ink-dim">{pt}</span>
                   </li>
                 ))}
               </ul>
             </Reveal>
-          </div>
+          ))}
+
+          <Reveal className="mt-14 border-t border-rule pt-8">
+            <p className="mono-label">Education &amp; certification</p>
+            <ul className="mt-6 space-y-5">
+              {education.map((ed) => (
+                <li key={ed.title}>
+                  <p className="text-[0.9375rem] text-ink">{ed.title}</p>
+                  <p className="mt-1 text-[0.8125rem] text-ink-faint">{ed.detail}</p>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
       </div>
     </section>

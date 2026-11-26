@@ -42,7 +42,7 @@ export default async function CaseStudy({
     <main>
       {/* ---------- Header ---------- */}
       <header className="relative overflow-hidden border-b border-rule pt-16">
-        <div className="grid-field mask-radial absolute inset-0" aria-hidden />
+        <div className="hairline-grid absolute inset-0" aria-hidden />
 
         <div className="shell relative py-20 md:py-28">
           <Link
@@ -87,10 +87,13 @@ export default async function CaseStudy({
               href={project.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-10 inline-flex items-center gap-2 rounded-full border border-rule-strong px-6 py-3 text-sm text-ink transition-colors hover:border-signal hover:text-signal"
+              className="btn btn-line mt-10"
             >
               {project.urlLabel} ↗
             </a>
+          )}
+          {project.note && (
+            <p className="mt-5 max-w-[58ch] text-[0.8125rem] leading-relaxed text-ink-faint">{project.note}</p>
           )}
         </div>
       </header>

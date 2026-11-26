@@ -1,31 +1,25 @@
 export const site = {
   name: "Nishant Shekhar",
   role: "AI Systems Engineer",
-  roleLong: "AI Systems Engineer / Builder",
   location: "Delhi, India",
   email: "nshekhar301@gmail.com",
   phone: "+91 8586970615",
   linkedin: "https://www.linkedin.com/in/nishant301/",
   resume: "/Nishant_Shekhar_AI_Systems_Engineer.pdf",
 
-  /** The one line that has to land. */
-  statement: "I turn complex workflows into intelligent systems that actually ship.",
-
+  /** Hero. The wording is the brief’s, verbatim. */
+  lines: ["AI Systems Engineer", "Building intelligent systems"],
+  statement: "I engineer intelligence into things that work.",
   support:
-    "Production AI agents, intelligent automation, LLM applications, and full-stack products built from problem discovery to deployment.",
+    "From AI agents and intelligent automation to production software, I build systems that turn complex problems into practical products.",
+  cta: { primary: "Explore my work", secondary: "Get in touch" },
+  meta: ["Delhi, India", "AI / Automation / Systems"],
 
-  cta: { primary: "Explore my work", secondary: "Let's build something" },
-
-  /**
-   * Hero status display. These are interface elements that describe the page,
-   * not readings from live infrastructure — and the UI labels them that way
-   * rather than implying telemetry that does not exist.
-   */
-  status: [
-    { k: "System status", v: "Online" },
-    { k: "Specialization", v: "AI Systems" },
-    { k: "Mode", v: "Building" },
-  ],
+  contact: {
+    headline: "Let’s build something that matters.",
+    support:
+      "Have a complex workflow, an ambitious AI idea, or a system that needs to work in the real world? Let’s talk.",
+  },
 
   /** Verified figures, carried over unchanged from the existing portfolio. */
   stats: [
@@ -37,7 +31,7 @@ export const site = {
 } as const;
 
 /**
- * Capability map. Grouped as the brief specifies, and ordered within each
+ * Capability map. Grouped by discipline, and ordered within each
  * group by how central the tool actually is to the work — the map says where
  * something is used, never how good anyone is at it.
  */

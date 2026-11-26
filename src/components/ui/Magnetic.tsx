@@ -59,7 +59,7 @@ export default function Magnetic({
       <span
         ref={ref}
         className="inline-block will-change-transform"
-        style={{ transition: `transform ${DUR.hover}s ${EASE_CSS.spring}` }}
+        style={{ transition: `transform ${DUR.slow}s ${EASE_CSS.out}` }}
       >
         {children}
       </span>

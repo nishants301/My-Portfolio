@@ -162,7 +162,7 @@ export default function CaseStudy({
           <div className="mt-10 flex flex-wrap items-center gap-4 border-t border-rule pt-6">
             <Link
               href={`/work/${project.slug}`}
-              className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-ground transition-colors hover:bg-signal"
+              className="btn btn-solid"
             >
               Full page ↗
             </Link>
@@ -171,10 +171,13 @@ export default function CaseStudy({
                 href={project.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-ink-dim underline-offset-4 transition-colors hover:text-signal hover:underline"
+                className="link-u mono-label !text-ink-dim hover:!text-ink"
               >
                 {project.urlLabel ?? "Visit live"} ↗
               </a>
+            )}
+            {project.note && (
+              <p className="basis-full text-[0.8125rem] leading-relaxed text-ink-faint">{project.note}</p>
             )}
           </div>
         </div>

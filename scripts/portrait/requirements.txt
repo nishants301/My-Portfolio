@@ -1,0 +1,8 @@
+# Only needed to re-bake the portrait (python scripts/portrait/bake.py). The site itself does not use Python.
+numpy
+opencv-python
+pillow
+torch
+transformers
+onnxruntime
+mediapipe

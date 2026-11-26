@@ -6,9 +6,13 @@ import { projects, type Project } from "@/data/projects";
 import Reveal from "@/components/motion/Reveal";
 import ProjectVisual from "@/components/ui/ProjectVisual";
 import CaseStudy from "@/components/ui/CaseStudy";
+import Tilt from "@/components/ui/Tilt";
 
 /**
- * Section A — Deployed systems.
+ * Scene 05 — Explore the work.
+ *
+ * The stage is dark here on purpose: this section sits on an opaque ground and
+ * the portrait is not drawn behind it. The work is the subject.
  *
  * Asymmetric editorial layout: the five primary projects alternate side and
  * scale so the column never settles into a grid, and the three smaller ones
@@ -28,11 +32,11 @@ export default function Work() {
   const open = projects.find((p) => p.slug === openSlug) ?? null;
 
   return (
-    <section id="work" className="relative scroll-mt-24 py-28 sm:py-36">
+    <section id="work" data-scene="work" className="relative scroll-mt-20 border-t border-rule bg-ground py-28 sm:py-36">
       <div className="shell">
         <Reveal>
-          <p className="mono-label">01 / Deployed systems</p>
-          <h2 className="display mt-5 max-w-[16ch] text-[clamp(2.25rem,6vw,4.5rem)]">
+          <p className="mono-label">05 / Explore the work</p>
+          <h2 className="display mt-6 max-w-[14ch] text-[clamp(2.5rem,6.4vw,5.5rem)]">
             Not demos.{" "}
             <span className="text-ink-dim">Systems in production.</span>
           </h2>
@@ -58,19 +62,19 @@ export default function Work() {
                       i === 2 ? "lg:col-span-6" : "",
                     ].join(" ")}
                   >
-                    <ProjectVisual project={p} />
+                    <Tilt>
+                      <ProjectVisual project={p} />
+                    </Tilt>
                   </div>
 
                   <div className={["lg:col-span-5", flip ? "lg:order-1" : "", i === 2 ? "lg:col-span-6" : ""].join(" ")}>
                     <div className="flex items-center gap-4">
-                      <span className="font-mono text-[0.6875rem] text-signal">
-                        {p.idx}
-                      </span>
+                      <span className="mono-label !text-ink">{p.idx}</span>
                       <span className="h-px flex-1 bg-rule" />
                       <span className="mono-label">{p.status}</span>
                     </div>
 
-                    <h3 className="display mt-6 text-[clamp(1.75rem,3.6vw,2.75rem)]">
+                    <h3 className="display mt-6 text-[clamp(2rem,4vw,3.25rem)]">
                       {p.name}
                     </h3>
 
@@ -81,7 +85,7 @@ export default function Work() {
                     <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-rule pt-6">
                       {p.outcomes.slice(0, 4).map((o) => (
                         <div key={o.label}>
-                          <dt className="font-mono text-lg leading-none text-ink">{o.value}</dt>
+                          <dt className="figure text-[1.875rem] text-ink">{o.value}</dt>
                           <dd className="mt-1.5 text-xs leading-snug text-ink-faint">{o.label}</dd>
                         </div>
                       ))}
@@ -101,7 +105,7 @@ export default function Work() {
                     <div className="mt-9 flex flex-wrap items-center gap-5">
                       <button
                         onClick={() => setOpenSlug(p.slug)}
-                        className="group/cta inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-ground transition-colors hover:bg-signal"
+                        className="group/cta btn btn-solid"
                         aria-haspopup="dialog"
                       >
                         Case study
@@ -112,7 +116,7 @@ export default function Work() {
                           href={p.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-sm text-ink-dim underline-offset-4 transition-colors hover:text-signal hover:underline"
+                          className="link-u mono-label !text-ink-dim hover:!text-ink"
                         >
                           Visit live ↗
                         </a>
@@ -134,12 +138,12 @@ export default function Work() {
                 <button
                   onClick={() => setOpenSlug(p.slug)}
                   aria-haspopup="dialog"
-                  className="group grid w-full grid-cols-12 items-baseline gap-4 border-b border-rule py-5 text-left transition-colors hover:bg-surface/60"
+                  className="group grid w-full grid-cols-12 items-baseline gap-4 border-b border-rule py-6 text-left transition-colors duration-300 hover:bg-panel"
                 >
-                  <span className="col-span-2 font-mono text-[0.6875rem] text-signal sm:col-span-1">
+                  <span className="mono-label col-span-2 !text-ink sm:col-span-1">
                     {p.idx}
                   </span>
-                  <span className="col-span-10 text-[0.9375rem] text-ink transition-colors group-hover:text-signal sm:col-span-4">
+                  <span className="display col-span-10 text-[1.375rem] leading-tight text-ink sm:col-span-4">
                     {p.name}
                   </span>
                   <span className="col-span-12 text-[0.875rem] text-ink-dim sm:col-span-5">

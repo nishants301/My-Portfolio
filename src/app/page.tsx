@@ -1,12 +1,19 @@
+import dynamic from "next/dynamic";
+import Stage from "@/components/portrait/Stage";
 import Hero from "@/components/sections/Hero";
-import Work from "@/components/sections/Work";
-import Lab from "@/components/sections/Lab";
+import Presence from "@/components/sections/Presence";
+import Signal from "@/components/sections/Signal";
 import About from "@/components/sections/About";
-import Skills from "@/components/sections/Skills";
-import Contact from "@/components/sections/Contact";
 import { site } from "@/data/site";
 import { projects } from "@/data/projects";
 import { siteUrl } from "@/lib/url";
+
+// The interactive sections are still server-rendered, but each hydrates from its own chunk.
+// One long hydration task becomes several short ones, which is what a slow phone needs.
+const Anatomy = dynamic(() => import("@/components/sections/Anatomy"));
+const Work = dynamic(() => import("@/components/sections/Work"));
+const Lab = dynamic(() => import("@/components/sections/Lab"));
+const Contact = dynamic(() => import("@/components/sections/Contact"));
 
 /** Structured data, so a search result states the facts rather than inferring them. */
 function JsonLd() {
@@ -32,16 +39,25 @@ function JsonLd() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
 }
 
+/**
+ * One page, eight scenes. The stage is a fixed canvas behind everything; each
+ * section below either lets it show through or sits on an opaque ground.
+ */
 export default function Home() {
   return (
-    <main>
-      <JsonLd />
-      <Hero />
-      <Work />
-      <Lab />
-      <About />
-      <Skills />
-      <Contact />
-    </main>
+    <>
+      <Stage />
+      <main className="relative z-[1]">
+        <JsonLd />
+        <Hero />
+        <Presence />
+        <Anatomy />
+        <Signal />
+        <Work />
+        <Lab />
+        <About />
+        <Contact />
+      </main>
+    </>
   );
 }
