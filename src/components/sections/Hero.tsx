@@ -2,8 +2,10 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { site } from "@/data/site";
 import Magnetic from "@/components/ui/Magnetic";
+import CoreFallback from "@/components/three/CoreFallback";
 
 // The 3D scene is the heaviest thing on the page and is not needed for the
 // content to be read, so it stays out of the initial bundle entirely.
@@ -17,10 +19,33 @@ const CoreScene = dynamic(() => import("@/components/three/CoreScene"), { ssr: f
  * and is decorative: remove it and nothing is lost but atmosphere.
  */
 export default function Hero() {
+  // Capability is resolved before the dynamic import can fire. dynamic()
+  // fetches its chunk the moment the component renders, so deciding *inside*
+  // CoreScene would still ship ~250KB of Three.js to a phone that then draws
+  // the static fallback anyway.
+  const [use3D, setUse3D] = useState(false);
+  // The decorative visual is withheld until after hydration. Rendering it
+  // server-side made it the largest layout-shift contributor: it is absolutely
+  // positioned inside a section whose height settles as webfonts swap, so it
+  // moved after paint. Nothing is lost — it is ornament, and the copy is
+  // server-rendered either way.
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.innerWidth < 1024) return;              // reduced detail on small screens
+    if ((navigator.hardwareConcurrency ?? 4) < 4) return;
+    try {
+      const c = document.createElement("canvas");
+      if (c.getContext("webgl2") || c.getContext("webgl")) setUse3D(true);
+    } catch { /* leave the fallback in place */ }
+  }, []);
+
   return (
     <section id="top" className="relative min-h-[100svh] overflow-hidden">
       <div className="grid-field mask-radial absolute inset-0" aria-hidden />
-      <CoreScene />
+      {mounted && (use3D ? <CoreScene /> : <CoreFallback />)}
 
       {/* Scrim keeps the headline legible against the scene at every size. */}
       <div

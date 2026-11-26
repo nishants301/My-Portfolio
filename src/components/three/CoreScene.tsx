@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import Core from "./Core";
+import CoreFallback from "./CoreFallback";
 
 /**
  * Mounts the computational core, and carries every performance guard:
@@ -18,26 +19,6 @@ import Core from "./Core";
  * Scroll progress is passed through a ref rather than state: it updates every
  * frame, and routing that through React would re-render the tree continuously.
  */
-
-function Fallback() {
-  return (
-    <div className="absolute inset-0" aria-hidden>
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 46%, rgba(200,247,81,0.16) 0%, rgba(200,247,81,0.05) 26%, transparent 62%)",
-        }}
-      />
-      {/* A still ring, so the space still reads as deliberate rather than empty. */}
-      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 400 400" aria-hidden>
-        <circle cx="200" cy="200" r="88" fill="none" stroke="#f2efe8" strokeOpacity="0.14" />
-        <circle cx="200" cy="200" r="124" fill="none" stroke="#f2efe8" strokeOpacity="0.09" />
-        <circle cx="200" cy="200" r="60" fill="none" stroke="#c8f751" strokeOpacity="0.3" />
-      </svg>
-    </div>
-  );
-}
 
 export default function CoreScene() {
   const host = useRef<HTMLDivElement>(null);
@@ -109,7 +90,7 @@ export default function CoreScene() {
 
   return (
     <div ref={host} className="absolute inset-0" aria-hidden>
-      {support === false && <Fallback />}
+      {support === false && <CoreFallback />}
       {support === true && (
         <Canvas
           camera={{ position: [0, 0, 7.2], fov: 42 }}

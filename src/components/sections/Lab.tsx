@@ -174,7 +174,7 @@ export default function Lab() {
                     <span className="mono-label">{l.k}</span>
                   </span>
                 ))}
-                <span className="ml-auto font-mono text-[0.5625rem] uppercase tracking-[0.14em] text-ink-faint/70">
+                <span className="ml-auto font-mono text-[0.5625rem] uppercase tracking-[0.14em] text-ink-faint">
                   Demonstration
                 </span>
               </div>

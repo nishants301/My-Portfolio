@@ -82,7 +82,9 @@ export default function Nav() {
       />
 
       <nav className="shell flex h-16 items-center justify-between gap-6" aria-label="Primary">
-        <Link href="#top" className="flex items-center gap-2.5" aria-label={`${site.name} — top`}>
+        {/* No aria-label: it would override the visible "NS / Shekhar" text and
+            break Label in Name. The visible text is the accessible name. */}
+        <Link href="#top" className="flex items-center gap-2.5">
           <span className="pip h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />
           <span className="font-mono text-[0.8125rem] tracking-tight text-ink">NS</span>
           <span className="hidden font-mono text-[0.8125rem] tracking-tight text-ink-faint sm:inline">

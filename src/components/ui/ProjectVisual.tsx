@@ -24,7 +24,7 @@ const Frame = ({
   <figure className="overflow-hidden rounded-[14px] border border-rule bg-surface">
     <figcaption className="flex items-center justify-between gap-3 border-b border-rule px-4 py-2.5">
       <span className="mono-label">{label}</span>
-      <span className="font-mono text-[0.5625rem] uppercase tracking-[0.14em] text-ink-faint/70">
+      <span className="font-mono text-[0.5625rem] uppercase tracking-[0.14em] text-ink-faint">
         Illustration
       </span>
     </figcaption>
