@@ -233,15 +233,12 @@ Three performance constraints are baked in and should not be undone:
 backing store capped at `560px` and CSS-stretched; DPR pinned to `1`; sprites
 blitted 1:1 at integer coordinates. Each was worth 2× or more. See §9.
 
-### Dead code, as of this writing
+### One primitive per job
 
-- `ui/ProjectCard.tsx` — **orphaned**, zero imports. Superseded by the card
-  inside `sections/Work.tsx`. Delete it.
-- `ui/Reveal.tsx` — the pre-GSAP CSS/IntersectionObserver version, still used
-  by `app/work/[slug]/page.tsx` only. Migrate that page to `motion/Reveal` and
-  delete this, so there is one reveal primitive rather than two.
-
----
+There is exactly one reveal (`motion/Reveal`), one card frame (`ShotFrame`)
+and one structural unit (`Folder`). A second implementation of any of these is
+a bug, not a variant — the pre-GSAP `ui/Reveal` and the superseded
+`ui/ProjectCard` were both deleted once the sections stopped using them.
 
 ## 7. Motion (verified — `src/lib/motion.ts`)
 
@@ -358,8 +355,6 @@ Travel: `section 40px` · `item 16px`.
 - [ ] **Resolve FDE vs AI Systems Engineer.** One constant in `site.ts` drives
       the title, OG, JSON-LD and cover — but the résumé PDF, OG image and
       LinkedIn must agree. This is a positioning decision, not a code change.
-- [ ] Delete orphaned `ui/ProjectCard.tsx`; migrate the case-study page off
-      `ui/Reveal.tsx` so one reveal primitive remains.
 - [ ] Custom domain, then set `NEXT_PUBLIC_SITE_URL` in Vercel production —
       until then canonical tags and the sitemap point at `*.vercel.app`.
 - [ ] Regenerate `og.png` if the role string changes (`scripts/make-og.mjs`).

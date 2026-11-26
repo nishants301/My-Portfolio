@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { projects, bySlug } from "@/data/projects";
 import ShotFrame from "@/components/ui/ShotFrame";
-import Reveal from "@/components/ui/Reveal";
+import Reveal from "@/components/motion/Reveal";
 import Contact from "@/components/sections/Contact";
 
 export function generateStaticParams() {
@@ -160,7 +160,7 @@ export default async function CaseStudy({
               </Reveal>
               <div className="mt-8 space-y-10">
                 {project.approach.map((a, n) => (
-                  <Reveal key={a.title} delay={n * 70}>
+                  <Reveal key={a.title} delay={n * 0.07}>
                     <div className="border-t border-rule pt-6">
                       <div className="flex items-baseline gap-4">
                         <span className="font-mono text-xs text-signal">

@@ -32,7 +32,7 @@ src/
   components/
     three/               WebGL — ParticleField (shaders), HeroCanvas (mount + fallback)
     sections/            Hero, Stats, Work, Approach, Stack, About, Contact
-    ui/                  Nav, Reveal, ProjectCard, ShotFrame
+    ui/                  Nav, Folder, DrawHeading, ShotFrame, Portrait
   data/
     site.ts              Bio, stats, skills, experience, education
     projects.ts          All project case-study content
