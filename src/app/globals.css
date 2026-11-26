@@ -1,51 +1,44 @@
 @import "tailwindcss";
 
 /* ============================================================
-   DESIGN SYSTEM — "Instrument Panel"
-   Dark technical surface. One signal accent. Data is the hero.
+   DESIGN SYSTEM — "The Lab"
+   Near-black ground, warm white type, graphite surfaces,
+   one controlled electric-lime accent. Cinematic, not neon.
    ============================================================ */
 @theme {
-  /* Ground stack — near-black, never pure #000 (kills depth) */
-  --color-ground: #08090a;
-  --color-surface: #0e1012;
-  --color-panel: #131619;
-  --color-raised: #191d21;
+  /* --- Ground stack. Warm-neutral graphite, not blue-black. --- */
+  --color-ground: #0a0a09;
+  --color-surface: #121211;
+  --color-panel: #181816;
+  --color-raised: #20201d;
 
-  /* Hairlines */
-  --color-rule: rgba(255, 255, 255, 0.07);
-  --color-rule-strong: rgba(255, 255, 255, 0.14);
+  /* --- Hairlines --- */
+  --color-rule: rgba(240, 236, 226, 0.08);
+  --color-rule-strong: rgba(240, 236, 226, 0.16);
 
-  /* Type */
-  --color-ink: #ecedee;
-  --color-ink-dim: #9ba1a6;
-  /* Raised from #5f666c, which failed WCAG AA on every folder tone
-     (2.68-3.42:1). This clears 4.5:1 against all five, including the
-     lightest. Compresses the gap to ink-dim slightly; readable beats
-     decorative for text that carries meaning. */
-  --color-ink-faint: #8a9096;
+  /* --- Type. Warm white, so it reads as paper under light. --- */
+  --color-ink: #f2efe8;
+  --color-ink-dim: #a8a49a;
+  --color-ink-faint: #8d8a81;
 
-  /* Signal accent — phosphor green, used sparingly */
-  --color-signal: #4ade80;
-  --color-signal-dim: #2b7a4b;
-  --color-warn: #f5a524;
+  /* --- The one accent. Electric lime, used only for state and signal. --- */
+  --color-signal: #c8f751;
+  --color-signal-dim: #6c8a22;
+  /* Pre-mixed washes so components never invent their own alpha. */
+  --color-signal-wash: rgba(200, 247, 81, 0.12);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-jb), ui-monospace, "SF Mono", monospace;
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-
-  /* ---- Folder-tab system (docs/spec.md §2) ---- */
-  /* Radii measured off the reference: 99px pills, 18px cards, 12px tabs. */
   --radius-pill: 99px;
-  --radius-card: 18px;
-  --radius-tab: 12px;
-  --radius-inner: 11px;
+  --radius-card: 14px;
+  --radius-inner: 10px;
 }
 
 :root {
   color-scheme: dark;
-  --gutter: clamp(1.25rem, 5vw, 5rem);
-  --maxw: 84rem;
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --maxw: 88rem;
 }
 
 * { border-color: var(--color-rule); }
@@ -63,15 +56,21 @@ body {
   overflow-x: hidden;
 }
 
-::selection { background: var(--color-signal); color: #05140b; }
+::selection { background: var(--color-signal); color: #0a0a09; }
 
-/* Scrollbar — thin, panel-toned */
+/* Focus: visible, consistent, never removed. */
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--color-ground); }
 ::-webkit-scrollbar-thumb {
-  background: #23282d; border-radius: 99px; border: 3px solid var(--color-ground);
+  background: #2a2a26; border-radius: 99px; border: 3px solid var(--color-ground);
 }
-::-webkit-scrollbar-thumb:hover { background: #333a41; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a34; }
 
 /* ---------- Primitives ---------- */
 .shell { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); }
@@ -79,66 +78,59 @@ body {
 .mono-label {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-ink-faint);
 }
 
 .display {
   font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 0.95;
+  letter-spacing: -0.04em;
+  line-height: 0.94;
   text-wrap: balance;
 }
 
-/* Blueprint grid backdrop */
-.grid-field {
-  background-image:
-    linear-gradient(to right, rgba(255,255,255,0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255,255,255,0.032) 1px, transparent 1px);
-  background-size: 76px 76px;
+/* Film grain. A single tiled SVG at very low opacity — this is what keeps
+   large flat areas from looking like dead digital black. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 }
 
-/* Fades the grid out toward the edges so it never looks like wallpaper */
+/* Engineering grid, faded at the edges so it never reads as wallpaper. */
+.grid-field {
+  background-image:
+    linear-gradient(to right, rgba(240,236,226,0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(240,236,226,0.028) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
 .mask-radial {
-  -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 40%, #000 25%, transparent 100%);
-  mask-image: radial-gradient(ellipse 75% 60% at 50% 40%, #000 25%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 60% at 50% 42%, #000 20%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 60% at 50% 42%, #000 20%, transparent 100%);
 }
 
 /* Live status pip */
 @keyframes pulse-pip {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.35; transform: scale(0.82); }
+  50% { opacity: 0.3; transform: scale(0.8); }
 }
-.pip { animation: pulse-pip 2.4s var(--ease-out-expo) infinite; }
+.pip { animation: pulse-pip 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
 
-/* Scroll-reveal — driven by IntersectionObserver in useReveal */
-.reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-.reveal.is-in { opacity: 1; transform: none; }
-
-/* Marquee for the capability ticker */
-@keyframes slide-x { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.marquee-track { animation: slide-x 46s linear infinite; }
-.marquee:hover .marquee-track { animation-play-state: paused; }
+/* Signal travelling along a wire — used in the architecture lab. */
+@keyframes flow-dash { to { stroke-dashoffset: -24; } }
+.flowing { stroke-dasharray: 3 9; animation: flow-dash 0.9s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .pip, .marquee-track { animation: none; }
+  .pip, .flowing { animation: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* Process panel crossfade — content replacement inside one container should
-   cross-fade, not snap (fade-crossfade rule). */
-@keyframes proc-in {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: none; }
 }

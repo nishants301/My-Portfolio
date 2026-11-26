@@ -1,285 +1,164 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useState } from "react";
 import { projects, type Project } from "@/data/projects";
-import Folder from "@/components/ui/Folder";
-import DrawHeading from "@/components/ui/DrawHeading";
 import Reveal from "@/components/motion/Reveal";
-import ShotFrame from "@/components/ui/ShotFrame";
-import { DUR, EASE_CSS } from "@/lib/motion";
+import ProjectVisual from "@/components/ui/ProjectVisual";
+import CaseStudy from "@/components/ui/CaseStudy";
 
 /**
- * Section 04 — Works.
+ * Section A — Deployed systems.
  *
- * The reference's "work cabinet": a row of filter pills over a grid of cards.
+ * Asymmetric editorial layout: the five primary projects alternate side and
+ * scale so the column never settles into a grid, and the three smaller ones
+ * sit in a compact index below.
  *
- * The reference's 6 filters map onto 30 raw stack tags here, which would
- * overflow the row. Families are derived from existing project fields instead,
- * so the taxonomy needs no new content and cannot drift out of sync with it
- * (docs/spec.md §4).
+ * Every visual is drawn in SVG/CSS from the project's own data rather than
+ * being a screenshot of a screenshot — see ProjectVisual.
  */
 
-type Family = "All" | "Data Infra" | "AI Agents" | "Product / SaaS" | "Frontend / 3D" | "Archive";
-
-const familyOf = (p: Project): Exclude<Family, "All"> => {
-  if (p.status === "Archive") return "Archive";
-  if (p.slug === "swiggy-analytics") return "Data Infra";
-  if (p.slug === "agent-fleet" || p.slug === "talentscout") return "AI Agents";
-  if (p.slug === "plateful-technologies") return "Frontend / 3D";
-  return "Product / SaaS";
-};
-
-const FILTERS: Family[] = [
-  "All",
-  "Data Infra",
-  "AI Agents",
-  "Product / SaaS",
-  "Frontend / 3D",
-  "Archive",
-];
-
-function WorkCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
-  // CSS-only lift — see the note in Cover's StatFolder.
-  return (
-    <article className="group min-w-0">
-      {/* Card tab, carrying the family label */}
-      <div className="flex pl-4">
-        <div className="rounded-t-[12px] border border-b-0 border-rule bg-ground/60 px-3 py-1.5">
-          <span className="font-mono text-[0.625rem] uppercase tracking-[0.12em] text-ink-faint">
-            {project.idx} · {familyOf(project)}
-          </span>
-        </div>
-      </div>
-
-      <div
-        style={{ transition: `transform ${DUR.hover}s ${EASE_CSS.spring}` }}
-        className="overflow-hidden rounded-[18px] rounded-tl-none border border-rule bg-ground/50 transition-transform group-hover:-translate-y-2"
-      >
-        <ShotFrame project={project} />
-
-        <div className="p-5">
-          <div className="flex items-baseline justify-between gap-4">
-            <h3 className="text-lg tracking-tight text-ink">{project.name}</h3>
-            <span className="mono-label shrink-0">{project.year}</span>
-          </div>
-
-          <p className="mt-2.5 text-[0.875rem] leading-relaxed text-ink-dim">
-            {project.tagline}
-          </p>
-
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {project.stack.slice(0, 4).map((s) => (
-              <span
-                key={s}
-                className="rounded-full border border-rule px-2.5 py-1 font-mono text-[0.625rem] text-ink-faint"
-              >
-                {s}
-              </span>
-            ))}
-          </div>
-
-          <div className="mt-5 flex items-center gap-5 border-t border-rule pt-4">
-            <button
-              onClick={onOpen}
-              className="group/cta inline-flex items-center gap-2 text-sm text-ink transition-colors hover:text-signal"
-            >
-              Details
-              <span className="transition-transform group-hover/cta:translate-x-1">→</span>
-            </button>
-            <Link
-              href={`/work/${project.slug}`}
-              className="text-sm text-ink-faint underline-offset-4 transition-colors hover:text-ink hover:underline"
-            >
-              Case study
-            </Link>
-            {project.url && (
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ml-auto text-sm text-ink-faint transition-colors hover:text-signal"
-              >
-                Live ↗
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-/** The reference's "details sheet" — a panel that slides up over the grid. */
-function DetailSheet({ project, onClose }: { project: Project | null; onClose: () => void }) {
-  const open = Boolean(project);
-
-  return (
-    <div
-      className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center"
-      style={{ pointerEvents: open ? "auto" : "none" }}
-      aria-hidden={!open}
-    >
-      {/* Scrim — blur signals "the background is dismissable". */}
-      <button
-        onClick={onClose}
-        tabIndex={open ? 0 : -1}
-        aria-label="Close details"
-        className="absolute inset-0 bg-ground/80 backdrop-blur-sm"
-        style={{ transition: `opacity ${DUR.tap}s ease`, opacity: open ? 1 : 0 }}
-      />
-
-      <div
-        role="dialog"
-        aria-modal={open}
-        aria-label={project ? `${project.name} details` : undefined}
-        className="relative max-h-[86vh] w-full max-w-3xl overflow-y-auto rounded-t-[18px] border border-rule bg-panel sm:rounded-[18px]"
-        style={{
-          transition: `transform ${DUR.hover}s ${EASE_CSS.decelerate}, opacity ${DUR.tap}s ease`,
-          transform: open ? "none" : "translateY(24px) scale(0.98)",
-          opacity: open ? 1 : 0,
-        }}
-      >
-        {project && (
-          <>
-            <div className="sticky top-0 flex items-center justify-between gap-4 border-b border-rule bg-panel/95 px-6 py-4 backdrop-blur">
-              <div className="min-w-0">
-                <p className="mono-label">{project.kicker}</p>
-                <h3 className="mt-1 truncate text-lg tracking-tight text-ink">
-                  {project.name}
-                </h3>
-              </div>
-              <button
-                onClick={onClose}
-                className="shrink-0 rounded-full border border-rule px-4 py-1.5 text-sm text-ink-dim transition-colors hover:border-signal hover:text-signal"
-              >
-                Close
-              </button>
-            </div>
-
-            <div className="px-6 py-6">
-              <p className="text-[0.9375rem] leading-relaxed text-ink">
-                {project.summary}
-              </p>
-
-              <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-rule pt-6 sm:grid-cols-4">
-                {project.outcomes.map((o) => (
-                  <div key={o.label}>
-                    <dt className="font-mono text-lg leading-none text-ink">{o.value}</dt>
-                    <dd className="mt-1.5 text-xs leading-snug text-ink-faint">{o.label}</dd>
-                  </div>
-                ))}
-              </dl>
-
-              {project.judgment && (
-                <div className="mt-7 rounded-[11px] border border-rule bg-ground/50 p-5">
-                  <p className="mono-label">Production judgment</p>
-                  <ul className="mt-4 space-y-3">
-                    {project.judgment.map((j) => (
-                      <li key={j} className="flex gap-3">
-                        <span className="mt-2 h-px w-3 shrink-0 bg-signal/60" />
-                        <span className="text-[0.8125rem] leading-relaxed text-ink-dim">
-                          {j}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <Link
-                href={`/work/${project.slug}`}
-                className="group mt-7 inline-flex items-center gap-2 text-sm text-ink transition-colors hover:text-signal"
-              >
-                Read the full case study
-                <span className="transition-transform group-hover:translate-x-1">→</span>
-              </Link>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
+const PRIMARY = ["swiggy-analytics", "propalate-os", "replyji", "agent-fleet", "plateful-technologies"];
 
 export default function Work() {
-  const [filter, setFilter] = useState<Family>("All");
-  const [detail, setDetail] = useState<Project | null>(null);
+  const [openSlug, setOpenSlug] = useState<string | null>(null);
 
-  const visible = useMemo(
-    () => (filter === "All" ? projects : projects.filter((p) => familyOf(p) === filter)),
-    [filter]
-  );
-
-  const countOf = (f: Family) =>
-    f === "All" ? projects.length : projects.filter((p) => familyOf(p) === f).length;
+  const primary = PRIMARY.map((s) => projects.find((p) => p.slug === s)).filter(Boolean) as Project[];
+  const secondary = projects.filter((p) => !PRIMARY.includes(p.slug));
+  const open = projects.find((p) => p.slug === openSlug) ?? null;
 
   return (
-    <Folder
-      id="work"
-      index="04"
-      total="07"
-      tab="Work"
-      tone={1}
-      active
-      meta={["2024 — 2026", "SELECTED WORK", `${projects.length} PROJECTS`, "ALL IN PRODUCTION"]}
-    >
-      <DrawHeading text="WORKS" slug={`${projects.length} PROJECTS · 2024—2026`} />
+    <section id="work" className="relative scroll-mt-24 py-28 sm:py-36">
+      <div className="shell">
+        <Reveal>
+          <p className="mono-label">01 / Deployed systems</p>
+          <h2 className="display mt-5 max-w-[16ch] text-[clamp(2.25rem,6vw,4.5rem)]">
+            Not demos.{" "}
+            <span className="text-ink-dim">Systems in production.</span>
+          </h2>
+          <p className="mt-7 max-w-[56ch] text-[0.9375rem] leading-relaxed text-ink-dim">
+            Each of these is deployed and in daily use by real clients or an
+            internal team. Open one for the problem, the approach and the
+            architecture behind it.
+          </p>
+        </Reveal>
 
-      <Reveal className="mt-6 max-w-[54ch]">
-        <p className="text-[0.9375rem] leading-relaxed text-ink-dim">
-          Every project below is deployed and in daily use by real clients or an
-          internal team. Filter the cabinet, or open a card for the architecture
-          decisions behind it.
-        </p>
-      </Reveal>
+        {/* ---------- Primary case studies ---------- */}
+        <div className="mt-20 space-y-28 sm:space-y-36">
+          {primary.map((p, i) => {
+            const flip = i % 2 === 1;
+            return (
+              <Reveal key={p.slug}>
+                <article className="group grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
+                  <div
+                    className={[
+                      "lg:col-span-7",
+                      flip ? "lg:order-2" : "",
+                      // Vary the scale slightly so the rhythm is not a grid.
+                      i === 2 ? "lg:col-span-6" : "",
+                    ].join(" ")}
+                  >
+                    <ProjectVisual project={p} />
+                  </div>
 
-      {/* ---------- Filter pills ---------- */}
-      <div
-        className="mt-9 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        role="tablist"
-        aria-label="Filter work by type"
-      >
-        {FILTERS.map((f) => {
-          const on = f === filter;
-          return (
-            <button
-              key={f}
-              role="tab"
-              aria-selected={on}
-              onClick={() => setFilter(f)}
-              style={{
-                transition: `transform ${DUR.tap}s ${EASE_CSS.spring}, background-color ${DUR.tap}s ease, color ${DUR.tap}s ease, border-color ${DUR.tap}s ease`,
-              }}
-              className={[
-                "shrink-0 rounded-full border px-4 py-2 text-[0.8125rem] whitespace-nowrap",
-                on
-                  ? "border-signal bg-signal text-ground"
-                  : "border-rule text-ink-dim hover:border-rule-strong hover:text-ink",
-              ].join(" ")}
-            >
-              {f}
-              <span className={`ml-2 font-mono text-[0.6875rem] ${on ? "text-ground/70" : "text-ink-faint"}`}>
-                {countOf(f)}
-              </span>
-            </button>
-          );
-        })}
+                  <div className={["lg:col-span-5", flip ? "lg:order-1" : "", i === 2 ? "lg:col-span-6" : ""].join(" ")}>
+                    <div className="flex items-center gap-4">
+                      <span className="font-mono text-[0.6875rem] text-signal">
+                        {p.idx}
+                      </span>
+                      <span className="h-px flex-1 bg-rule" />
+                      <span className="mono-label">{p.status}</span>
+                    </div>
+
+                    <h3 className="display mt-6 text-[clamp(1.75rem,3.6vw,2.75rem)]">
+                      {p.name}
+                    </h3>
+
+                    <p className="mt-4 max-w-[46ch] text-[0.9375rem] leading-relaxed text-ink-dim">
+                      {p.tagline}
+                    </p>
+
+                    <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-rule pt-6">
+                      {p.outcomes.slice(0, 4).map((o) => (
+                        <div key={o.label}>
+                          <dt className="font-mono text-lg leading-none text-ink">{o.value}</dt>
+                          <dd className="mt-1.5 text-xs leading-snug text-ink-faint">{o.label}</dd>
+                        </div>
+                      ))}
+                    </dl>
+
+                    <ul className="mt-7 flex flex-wrap gap-1.5">
+                      {p.stack.map((s) => (
+                        <li
+                          key={s}
+                          className="rounded-full border border-rule px-2.5 py-1 font-mono text-[0.625rem] text-ink-faint"
+                        >
+                          {s}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="mt-9 flex flex-wrap items-center gap-5">
+                      <button
+                        onClick={() => setOpenSlug(p.slug)}
+                        className="group/cta inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-ground transition-colors hover:bg-signal"
+                        aria-haspopup="dialog"
+                      >
+                        Case study
+                        <span aria-hidden className="transition-transform group-hover/cta:translate-x-1">→</span>
+                      </button>
+                      {p.url && (
+                        <a
+                          href={p.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm text-ink-dim underline-offset-4 transition-colors hover:text-signal hover:underline"
+                        >
+                          Visit live ↗
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+            );
+          })}
+        </div>
+
+        {/* ---------- Secondary index ---------- */}
+        <Reveal className="mt-32">
+          <p className="mono-label">Also built</p>
+          <ul className="mt-7 border-t border-rule">
+            {secondary.map((p) => (
+              <li key={p.slug}>
+                <button
+                  onClick={() => setOpenSlug(p.slug)}
+                  aria-haspopup="dialog"
+                  className="group grid w-full grid-cols-12 items-baseline gap-4 border-b border-rule py-5 text-left transition-colors hover:bg-surface/60"
+                >
+                  <span className="col-span-2 font-mono text-[0.6875rem] text-signal sm:col-span-1">
+                    {p.idx}
+                  </span>
+                  <span className="col-span-10 text-[0.9375rem] text-ink transition-colors group-hover:text-signal sm:col-span-4">
+                    {p.name}
+                  </span>
+                  <span className="col-span-12 text-[0.875rem] text-ink-dim sm:col-span-5">
+                    {p.kicker}
+                  </span>
+                  <span className="col-span-10 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-ink-faint sm:col-span-1 sm:text-right">
+                    {p.year}
+                  </span>
+                  <span aria-hidden className="col-span-2 text-right text-ink-faint transition-all group-hover:translate-x-1 group-hover:text-signal sm:col-span-1">
+                    →
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </div>
 
-      {/* ---------- Cabinet grid ---------- */}
-      <div
-        key={filter}
-        className="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-3"
-      >
-        {visible.map((p, i) => (
-          <Reveal key={p.slug} delay={i * 0.05}>
-            <WorkCard project={p} onOpen={() => setDetail(p)} />
-          </Reveal>
-        ))}
-      </div>
-
-      <DetailSheet project={detail} onClose={() => setDetail(null)} />
-    </Folder>
+      <CaseStudy project={open} onClose={() => setOpenSlug(null)} />
+    </section>
   );
 }

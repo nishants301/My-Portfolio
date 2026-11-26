@@ -1,72 +1,72 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { site } from "@/data/site";
 import { useActiveSection, useScrollProgress } from "@/lib/hooks";
-import { DUR, EASE_CSS } from "@/lib/motion";
 
 /**
- * Sliding sticky nav.
+ * Fixed navigation.
  *
- * The reference's nav is a row of tabs with an indicator that slides to the
- * active one. The indicator is a single absolutely-positioned element animated
- * with transform and width — measured from the real button, so it stays
- * correct across font loading, resize and zoom rather than relying on hardcoded
- * widths.
+ * The mobile menu is a real dialog: focus moves in on open, is trapped while
+ * open, returns to the trigger on close, Escape closes, and background scroll
+ * is locked. A hamburger that only toggles a class is not a menu.
  */
 
 const LINKS = [
-  { id: "contents", label: "Contents" },
-  { id: "about", label: "About" },
   { id: "work", label: "Work" },
-  { id: "process", label: "Process" },
-  { id: "safeguards", label: "Safeguards" },
+  { id: "systems", label: "Systems" },
+  { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
 ];
 
 export default function Nav() {
   const progress = useScrollProgress();
-  const active = useActiveSection(["cover", ...LINKS.map((l) => l.id)]);
+  const active = useActiveSection(["top", ...LINKS.map((l) => l.id)]);
   const [lifted, setLifted] = useState(false);
   const [open, setOpen] = useState(false);
 
-  const row = useRef<HTMLDivElement>(null);
-  const [pill, setPill] = useState({ x: 0, w: 0, show: false });
+  const panel = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setLifted(window.scrollY > 24);
+    const onScroll = () => setLifted(window.scrollY > 32);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Open/close behaviour: scroll lock, focus move, focus restore.
   useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const first = panel.current?.querySelector<HTMLElement>("a, button");
+    first?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setOpen(false); return; }
+      if (e.key !== "Tab" || !panel.current) return;
+      // Trap focus inside the panel.
+      const items = panel.current.querySelectorAll<HTMLElement>("a, button");
+      if (!items.length) return;
+      const firstEl = items[0];
+      const lastEl = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
+      else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+
     const onResize = () => window.innerWidth >= 768 && setOpen(false);
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
 
-  // Measure the active tab and move the indicator onto it. Layout effect so the
-  // indicator never paints at a stale position.
-  useLayoutEffect(() => {
-    const measure = () => {
-      const parent = row.current;
-      if (!parent) return;
-      const el = parent.querySelector<HTMLElement>(`[data-nav="${active}"]`);
-      if (!el) return setPill((p) => ({ ...p, show: false }));
-      setPill({
-        x: el.offsetLeft,
-        w: el.offsetWidth,
-        show: true,
-      });
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+      trigger.current?.focus();
     };
-    measure();
-    window.addEventListener("resize", measure);
-    // Re-measure once webfonts settle, since tab widths change with them.
-    document.fonts?.ready.then(measure).catch(() => {});
-    return () => window.removeEventListener("resize", measure);
-  }, [active]);
+  }, [open]);
 
   return (
     <header
@@ -81,84 +81,95 @@ export default function Nav() {
         aria-hidden
       />
 
-      <nav className="mx-auto flex h-16 w-full max-w-[96rem] items-center justify-between gap-6 px-5 sm:px-8">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${site.name} — home`}>
-          <span className="pip h-1.5 w-1.5 rounded-full bg-signal" />
-          <span className="font-mono text-[0.8125rem] tracking-tight text-ink">
-            {site.name.toLowerCase().replace(" ", ".")}
+      <nav className="shell flex h-16 items-center justify-between gap-6" aria-label="Primary">
+        <Link href="#top" className="flex items-center gap-2.5" aria-label={`${site.name} — top`}>
+          <span className="pip h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />
+          <span className="font-mono text-[0.8125rem] tracking-tight text-ink">NS</span>
+          <span className="hidden font-mono text-[0.8125rem] tracking-tight text-ink-faint sm:inline">
+            / {site.name.split(" ")[1]}
           </span>
         </Link>
 
-        {/* ---------- Desktop tabs ---------- */}
-        <div ref={row} className="relative hidden items-center md:flex">
-          {/* Sliding indicator */}
-          <span
-            aria-hidden
-            className="absolute inset-y-1 rounded-full bg-raised"
-            style={{
-              transform: `translateX(${pill.x}px)`,
-              width: pill.w,
-              opacity: pill.show ? 1 : 0,
-              transition: `transform ${DUR.hover}s ${EASE_CSS.spring}, width ${DUR.hover}s ${EASE_CSS.spring}, opacity ${DUR.fast}s ease`,
-            }}
-          />
+        <div className="hidden items-center gap-7 md:flex">
           {LINKS.map((l) => (
             <Link
               key={l.id}
               href={`#${l.id}`}
-              data-nav={l.id}
               aria-current={active === l.id ? "true" : undefined}
-              className={`relative z-10 rounded-full px-3.5 py-1.5 text-[0.8125rem] transition-colors ${
-                active === l.id ? "text-ink" : "text-ink-dim hover:text-ink"
+              className={`text-[0.8125rem] transition-colors hover:text-ink ${
+                active === l.id ? "text-ink" : "text-ink-dim"
               }`}
             >
               {l.label}
             </Link>
           ))}
+          <a
+            href={site.resume}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full border border-rule-strong px-4 py-1.5 text-[0.8125rem] text-ink transition-colors hover:border-signal hover:text-signal"
+          >
+            Résumé
+          </a>
         </div>
 
-        <a
-          href={`mailto:${site.email}`}
-          className="hidden shrink-0 rounded-full border border-rule-strong px-4 py-1.5 text-[0.8125rem] text-ink transition-colors hover:border-signal hover:text-signal md:inline-block"
-        >
-          Start a project
-        </a>
-
         <button
-          onClick={() => setOpen((v) => !v)}
-          className="flex h-9 w-9 items-center justify-center rounded border border-rule text-ink-dim md:hidden"
+          ref={trigger}
+          onClick={() => setOpen(true)}
+          className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-rule text-ink-dim md:hidden"
           aria-expanded={open}
-          aria-label="Toggle menu"
+          aria-haspopup="dialog"
+          aria-label="Open menu"
         >
-          <span className="flex flex-col gap-1">
-            <span className={`block h-px w-4 bg-current transition-transform ${open ? "translate-y-[3px] rotate-45" : ""}`} />
-            <span className={`block h-px w-4 bg-current transition-transform ${open ? "-translate-y-[3px] -rotate-45" : ""}`} />
+          <span className="flex flex-col gap-[5px]" aria-hidden>
+            <span className="block h-px w-4 bg-current" />
+            <span className="block h-px w-4 bg-current" />
           </span>
         </button>
       </nav>
 
       {open && (
-        <div className="border-t border-rule bg-ground/95 backdrop-blur-xl md:hidden">
-          <div className="mx-auto flex w-full max-w-[96rem] flex-col px-5 py-3 sm:px-8">
-            {LINKS.map((l) => (
-              <Link
-                key={l.id}
-                href={`#${l.id}`}
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className="fixed inset-0 z-[60] md:hidden"
+        >
+          <div className="absolute inset-0 bg-ground/95 backdrop-blur-xl" />
+          <div ref={panel} className="relative flex h-full flex-col">
+            <div className="shell flex h-16 items-center justify-between">
+              <span className="font-mono text-[0.8125rem] text-ink">NS</span>
+              <button
                 onClick={() => setOpen(false)}
-                className={`border-b border-rule py-3 text-sm ${
-                  active === l.id ? "text-signal" : "text-ink-dim"
-                }`}
+                className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-rule text-ink-dim"
+                aria-label="Close menu"
               >
-                {l.label}
-              </Link>
-            ))}
-            <a
-              href={`mailto:${site.email}`}
-              onClick={() => setOpen(false)}
-              className="py-3 text-sm text-signal"
-            >
-              Start a project →
-            </a>
+                <span aria-hidden className="text-lg leading-none">×</span>
+              </button>
+            </div>
+
+            <div className="shell flex flex-1 flex-col justify-center gap-1 pb-24">
+              {LINKS.map((l, i) => (
+                <Link
+                  key={l.id}
+                  href={`#${l.id}`}
+                  onClick={() => setOpen(false)}
+                  className="border-b border-rule py-5 text-[clamp(1.75rem,8vw,2.5rem)] tracking-[-0.03em] text-ink"
+                >
+                  <span className="mono-label mr-4">{String(i + 1).padStart(2, "0")}</span>
+                  {l.label}
+                </Link>
+              ))}
+              <a
+                href={site.resume}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}
+                className="mt-8 inline-flex w-fit items-center gap-2 rounded-full border border-rule-strong px-6 py-3 text-sm text-ink"
+              >
+                Résumé (PDF) ↗
+              </a>
+            </div>
           </div>
         </div>
       )}
