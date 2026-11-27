@@ -91,6 +91,16 @@ body {
 .caps { text-transform: uppercase; letter-spacing: 0.28em; }
 .figure { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; line-height: 1; }
 
+/* Shared portrait motion: translate the relief layer without steering its depth field. */
+@keyframes portrait-calm-wobble {
+  from { translate: -1.8px 0; }
+  to { translate: 1.8px 0; }
+}
+.portrait-calm-wobble { animation: portrait-calm-wobble 8s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .portrait-calm-wobble { animation: none; }
+}
+
 /* ---------- Controls ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem;

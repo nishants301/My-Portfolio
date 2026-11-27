@@ -131,7 +131,8 @@ export async function createEngine(canvas: HTMLCanvasElement, tier: Tier): Promi
     uLuma: { value: luma },
     uMaps: { value: maps },
     uHalf: { value: new Vector2(0.5 / set.tile[0], 0.5 / set.tile[1]) },
-    uZ: { value: new Vector2(portrait.zMin, portrait.zMax) },
+    // Keep the relief subtle so the face does not read as warped at rest.
+    uZ: { value: new Vector2(portrait.zMin * 0.82, portrait.zMax * 0.82) },
     uAspect: { value: portrait.aspect },
     uKey: { value: new Vector3(0, 0, 1) },
     uRimDir: { value: new Vector2(1, 0) },
@@ -208,7 +209,7 @@ export async function createEngine(canvas: HTMLCanvasElement, tier: Tier): Promi
       rot.makeRotationY(s.yaw).multiply(tmp.makeRotationX(s.pitch));
       model
         .makeTranslation((s.x - width / 2) * wpp, (height / 2 - s.y) * wpp, 0)
-        .multiply(tmp.makeScale(k, k, k))
+        .multiply(tmp.makeScale(k * portrait.widthScale, k, k))
         .multiply(rot)
         .multiply(tmp.makeTranslation(-pivot.x, -pivot.y, 0));
       surface.matrix.copy(model);

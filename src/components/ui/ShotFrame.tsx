@@ -71,14 +71,14 @@ function Schematic({ slug }: { slug: string }) {
   );
 }
 
-export default function ShotFrame({ project }: { project: Project }) {
+export default function ShotFrame({ project, compact = false }: { project: Project; compact?: boolean }) {
   const [failed, setFailed] = useState(false);
   const showImage = Boolean(project.shot) && !failed;
 
   return (
-    <figure className="overflow-hidden rounded-xl border border-rule bg-panel shadow-[0_24px_70px_-30px_rgba(0,0,0,0.9)]">
+    <figure className={`overflow-hidden rounded-xl border border-rule bg-panel ${compact ? "" : "shadow-[0_24px_70px_-30px_rgba(0,0,0,0.9)]"}`}>
       {/* Chrome */}
-      <div className="flex items-center gap-3 border-b border-rule bg-surface px-4 py-2.5">
+      {!compact && <div className="flex items-center gap-3 border-b border-rule bg-surface px-4 py-2.5">
         <div className="flex gap-1.5" aria-hidden>
           <span className="h-2 w-2 rounded-full bg-white/12" />
           <span className="h-2 w-2 rounded-full bg-white/12" />
@@ -91,7 +91,7 @@ export default function ShotFrame({ project }: { project: Project }) {
           </span>
         </div>
         <span className="mono-label hidden shrink-0 sm:inline">{project.status}</span>
-      </div>
+      </div>}
 
       {/* Viewport */}
       <div className="relative aspect-[16/10] bg-ground">

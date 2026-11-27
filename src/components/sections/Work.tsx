@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { projects, type Project } from "@/data/projects";
 import Reveal from "@/components/motion/Reveal";
-import ProjectVisual from "@/components/ui/ProjectVisual";
+import ShotFrame from "@/components/ui/ShotFrame";
 import CaseStudy from "@/components/ui/CaseStudy";
 import Tilt from "@/components/ui/Tilt";
 
@@ -53,21 +53,19 @@ export default function Work() {
             const flip = i % 2 === 1;
             return (
               <Reveal key={p.slug}>
-                <article className="group grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
+                <article className="group grid items-start gap-10 lg:grid-cols-12 lg:gap-16">
                   <div
                     className={[
                       "lg:col-span-7",
                       flip ? "lg:order-2" : "",
-                      // Vary the scale slightly so the rhythm is not a grid.
-                      i === 2 ? "lg:col-span-6" : "",
                     ].join(" ")}
                   >
                     <Tilt>
-                      <ProjectVisual project={p} />
+                      <ShotFrame project={p} />
                     </Tilt>
                   </div>
 
-                  <div className={["lg:col-span-5", flip ? "lg:order-1" : "", i === 2 ? "lg:col-span-6" : ""].join(" ")}>
+                  <div className={["lg:col-span-5", flip ? "lg:order-1" : ""].join(" ")}>
                     <div className="flex items-center gap-4">
                       <span className="mono-label !text-ink">{p.idx}</span>
                       <span className="h-px flex-1 bg-rule" />
@@ -135,27 +133,27 @@ export default function Work() {
           <ul className="mt-7 border-t border-rule">
             {secondary.map((p) => (
               <li key={p.slug}>
-                <button
-                  onClick={() => setOpenSlug(p.slug)}
-                  aria-haspopup="dialog"
-                  className="group grid w-full grid-cols-12 items-baseline gap-4 border-b border-rule py-6 text-left transition-colors duration-300 hover:bg-panel"
-                >
-                  <span className="mono-label col-span-2 !text-ink sm:col-span-1">
-                    {p.idx}
-                  </span>
-                  <span className="display col-span-10 text-[1.375rem] leading-tight text-ink sm:col-span-4">
-                    {p.name}
-                  </span>
-                  <span className="col-span-12 text-[0.875rem] text-ink-dim sm:col-span-5">
-                    {p.kicker}
-                  </span>
-                  <span className="col-span-10 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-ink-faint sm:col-span-1 sm:text-right">
-                    {p.year}
-                  </span>
-                  <span aria-hidden className="col-span-2 text-right text-ink-faint transition-all group-hover:translate-x-1 group-hover:text-signal sm:col-span-1">
-                    →
-                  </span>
-                </button>
+                <div className="grid grid-cols-12 items-center gap-4 border-b border-rule py-5 transition-colors duration-300 hover:bg-panel sm:gap-5 sm:py-6">
+                  <button
+                    onClick={() => setOpenSlug(p.slug)}
+                    aria-haspopup="dialog"
+                    aria-label={`Open ${p.name} case study`}
+                    className="col-span-4 block text-left sm:col-span-2"
+                  >
+                    <ShotFrame project={p} compact />
+                  </button>
+                  <button
+                    onClick={() => setOpenSlug(p.slug)}
+                    aria-haspopup="dialog"
+                    className="group col-span-8 grid grid-cols-8 items-center gap-x-3 gap-y-2 text-left sm:col-span-10 sm:grid-cols-10 sm:gap-4"
+                  >
+                    <span className="mono-label col-span-2 !text-ink sm:col-span-1">{p.idx}</span>
+                    <span className="display col-span-6 text-[1.125rem] leading-tight text-ink sm:col-span-3 sm:text-[1.375rem]">{p.name}</span>
+                    <span className="col-span-6 col-start-3 text-[0.75rem] leading-snug text-ink-dim sm:col-span-4 sm:col-start-auto sm:text-[0.875rem]">{p.kicker}</span>
+                    <span className="col-span-2 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-ink-faint sm:col-span-1 sm:text-right">{p.year}</span>
+                    <span aria-hidden className="col-span-2 text-right text-ink-faint transition-all group-hover:translate-x-1 group-hover:text-signal sm:col-span-1">→</span>
+                  </button>
+                </div>
               </li>
             ))}
           </ul>

@@ -23,7 +23,7 @@ export default function Presence() {
 
         <div className="lg:col-span-6 lg:col-start-7 lg:pt-[8svh]">
           <Reveal>
-            <p className="mono-label">02 / Rotate</p>
+            <p className="mono-label">02 / In practice</p>
             <h2 className="display mt-6 text-[clamp(2.5rem,6vw,5.25rem)]">
               One engineer. <span className="text-ink-dim">The whole pipeline.</span>
             </h2>

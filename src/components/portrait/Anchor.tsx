@@ -23,7 +23,7 @@ import { recenter, stage, useStage } from "./store";
 export default function Anchor({
   scene,
   className = "",
-  interactive = true,
+  interactive = false,
   describe = false,
   priority = false,
   sizes = "(min-width: 1024px) 50vw, 100vw",
@@ -127,7 +127,7 @@ export default function Anchor({
           sizes={sizes}
           priority={priority}
           draggable={false}
-          className="poster pointer-events-none"
+          className="poster portrait-calm-wobble pointer-events-none"
           style={posterStyle(def.frame)}
         />
       )}

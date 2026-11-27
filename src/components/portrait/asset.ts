@@ -38,6 +38,8 @@ export const portrait = {
   alt: "Black-and-white portrait of Nishant Shekhar",
   /** Width over height of the bust. */
   aspect: generated.aspect,
+  /** Gentle horizontal correction shared by the live relief and fallback stills. */
+  widthScale: 1.08,
   zMin: generated.zMin,
   zMax: generated.zMax,
   landmarks: generated.landmarks as Record<string, number[]>,

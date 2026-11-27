@@ -75,6 +75,9 @@ export default function Stage() {
       const dt = Math.min(0.5, Math.max(0.001, (now - last) / 1000));
       last = now;
       const state = director.compute(now, dt, window.innerHeight);
+      // The relief stays front-on; the shared CSS layer handles its tiny wobble.
+      state.yaw = 0;
+      state.pitch = 0;
       engine.render(state, el.clientWidth, el.clientHeight);
       // Nothing of the portrait on screen: stop drawing until the page moves again.
       idle = state.beat.visible < 0.004 ? idle + 1 : 0;
@@ -174,5 +177,5 @@ export default function Stage() {
     };
   }, []);
 
-  return <canvas ref={canvas} aria-hidden className="stage-canvas pointer-events-none fixed left-0 top-0 z-0 w-full" />;
+  return <canvas ref={canvas} aria-hidden className="stage-canvas portrait-calm-wobble pointer-events-none fixed left-0 top-0 z-0 w-full" />;
 }

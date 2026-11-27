@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { LookName, PosterName } from "./asset";
+import { portrait, type LookName, type PosterName } from "./asset";
 
 /**
  * The shot list.
@@ -102,6 +102,7 @@ export const sceneById = (id: SceneId) => SCENES.find((s) => s.id === id)!;
 /** Positions the still inside an anchor box so it shows exactly the framed part of the bust. */
 export function posterStyle(frame: Frame): CSSProperties {
   const [u0, v0, u1, v1] = frame;
+  const noseX = ((portrait.landmarks.nose[0] - u0) / (u1 - u0)) * 100;
   return {
     position: "absolute",
     width: `${100 / (u1 - u0)}%`,
@@ -109,5 +110,7 @@ export function posterStyle(frame: Frame): CSSProperties {
     height: "auto",
     left: `${(-u0 / (u1 - u0)) * 100}%`,
     top: `${(-v0 / (v1 - v0)) * 100}%`,
+    transform: `scaleX(${portrait.widthScale})`,
+    transformOrigin: `${noseX}% 50%`,
   };
 }
